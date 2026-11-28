@@ -10,6 +10,19 @@ if (!apiURL || !webURL) {
   throw new Error('API_URL and WEB_URL must be set. Copy .env.example to .env.');
 }
 
+const helperProject =
+  process.env.npm_lifecycle_event === 'test:helper'
+    ? [
+        {
+          name: 'helper',
+          testDir: 'tests/helper',
+          timeout: 60_000,
+          dependencies: ['setup' as const],
+          use: { baseURL: webURL },
+        },
+      ]
+    : [];
+
 const visualProject =
   process.env.CI || process.env.VISUAL
     ? [
@@ -85,5 +98,6 @@ export default defineConfig({
       use: { baseURL: webURL },
     },
     ...visualProject,
+    ...helperProject,
   ],
 });
