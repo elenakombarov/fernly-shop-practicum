@@ -31,7 +31,7 @@ Every row is **not yet tested**.
 | UI-04 | `web/src/pages/Layout.tsx`, `web/src/components/HelperWidget.tsx` | Signed in: intercept chat → `add_to_cart` and successful `POST /api/cart/lines` + refreshed `GET /api/cart`: header cart badge `itemCount` updates without a full reload. | `docs/features/fernly-helper.md` (cart count); `docs/PRODUCT.md` The cart; `docs/APP-MAP.md` Layout badge | `web/cypress/ui/helper.cy.ts` |
 | UI-05 | `web/src/pages/Layout.tsx`, `web/src/components/HelperWidget.tsx` | Signed out: intercept chat that would add to cart; cart line POST → 401. Helper must not claim "Added"; it must say the shop refused (sign in). | `docs/features/fernly-helper.md` (Never claims…); `docs/PRODUCT.md` (Adding to the cart needs sign-in) | `web/cypress/ui/helper.cy.ts` |
 | UI-06 | `web/src/pages/Layout.tsx`, `web/src/components/HelperWidget.tsx` | Intercept `POST /api/helper/chat` → 500: helper shows a reachability / retry message; no navigation; cart badge unchanged. | `docs/features/fernly-helper.md`; `docs/APP-MAP.md` error patterns | `web/cypress/ui/helper.cy.ts` |
-| UI-07 | `web/src/pages/Layout.tsx`, `web/src/components/HelperWidget.tsx` | Extreme: message of 500 characters is sent (accepted path fixture). Empty catalog after `search_plants` still shows Browse empty copy from the shop, not a helper-invented plant list. | `docs/features/fernly-helper.md`; `docs/PRODUCT.md` / `docs/APP-MAP.md` Browse empty — **assumed — ask** exact max length if not in OpenAPI | `web/cypress/ui/helper.cy.ts` |
+| UI-07 | `web/src/pages/Layout.tsx`, `web/src/components/HelperWidget.tsx` | Extreme: message length at the documented chat limit is sent (accepted path fixture). Empty catalog after `search_plants` still shows Browse empty copy from the shop, not a helper-invented plant list. Exact max length **assumed — ask** (not in PRODUCT.md / feature doc; OpenAPI not fetched). | `docs/features/fernly-helper.md`; `docs/PRODUCT.md` / `docs/APP-MAP.md` Browse empty | `web/cypress/ui/helper.cy.ts` |
 
 ## Playwright E2E tests
 
@@ -42,20 +42,26 @@ Every row is **not yet tested**.
 | E2E-03 | Helper + Cart | Signed in: ask to add a plant with spoken quantity/size ("two", "a pair of", "large"). Cart and header count update without reload; line shows the size and quantity said (default size Small when omitted). | `docs/features/fernly-helper.md` (Numbers and sizes; cart count); `docs/PRODUCT.md` The cart | `tests/e2e/helper.spec.ts` |
 | E2E-04 | Helper care answers | Ask pet safety / light / care for a known plant. Reply matches that plant’s page data (petSafe, light, care level Easy/Moderate/Expert). Ask about a plant the shop does not sell: helper says it does not sell it — never invents a name or price. | `docs/features/fernly-helper.md` (Answers come from the shop's data); `docs/PRODUCT.md` Care level | `tests/e2e/helper.spec.ts` |
 | E2E-05 | Helper reliability | Same add/search message repeated (with `HELPER_SEED` when needed to reproduce): right tool and args at least 9 times out of 10. | `docs/features/fernly-helper.md` (Reliable; HELPER_SEED) | `tests/e2e/helper.spec.ts` |
-| E2E-06 | Helper refused add | Signed out (or over stock): attempt add via helper; UI does not show a successful add; cart badge does not increase. | `docs/features/fernly-helper.md` (Never claims…); `docs/PRODUCT.md` | `tests/e2e/helper.spec.ts` |
+| E2E-06 | Helper refused add | Signed out (or over stock): attempt add via helper; UI does not show a successful add; cart badge does not increase; helper does not say "Added". | `docs/features/fernly-helper.md` (Never claims…); `docs/PRODUCT.md` | `tests/e2e/helper.spec.ts` |
 
 ## Playwright API tests
 
 | ID | changed path | what to prove | source | spec |
 | --- | --- | --- | --- | --- |
 | API-01 | `api/src/features/helper.ts` | `POST /api/helper/chat` with a normal in-scope message returns a body with `reply` (string) and `toolCall` (object or null). **Success status assumed — ask** (OpenAPI not fetched). | `docs/features/fernly-helper.md`; OpenAPI **assumed — ask** | `tests/api/helper.spec.ts` |
-| API-02 | `api/src/features/helper.ts` | Invalid input: missing / empty / whitespace-only `text`, and `text` longer than 500 characters → client error with documented `rule`. **Status and `rule` assumed — ask** (feature doc does not list them; OpenAPI not fetched). | **assumed — ask** | `tests/api/helper.spec.ts` |
+| API-02 | `api/src/features/helper.ts` | Invalid input: missing / empty / whitespace-only `text`, and `text` over the documented max length → client error with documented `rule`. **Status, `rule`, and max length assumed — ask** (feature doc does not list them; OpenAPI not fetched). | **assumed — ask** | `tests/api/helper.spec.ts` |
 | API-03 | `api/src/features/helper.ts` | Messages that should `search_plants`: optional `query`, `light` in `low`\|`medium`\|`bright`, `petSafe` true for "pet-safe", "safe for pets", "safe for my cat", "safe for dogs", "pet-friendly". | `docs/features/fernly-helper.md` | `tests/api/helper.spec.ts` |
 | API-04 | `api/src/features/helper.ts` | Messages that should `open_plant` with a real catalog `plantId`. | `docs/features/fernly-helper.md` | `tests/api/helper.spec.ts` |
 | API-05 | `api/src/features/helper.ts` | Messages that should `add_to_cart`: `quantity` from "2", "two", "a pair of" → 2; size from small/medium/large or S/M/L; omitted size → S; quantity in 1–20. | `docs/features/fernly-helper.md` | `tests/api/helper.spec.ts` |
-| API-06 | `api/src/features/helper.ts` | Messages that should `care_tip` with `topic` `pets`\|`light`\|`care` and a real `plantId`; reply content must match shop plant data, not invented facts. | `docs/features/fernly-helper.md`; `docs/PRODUCT.md` Care level | `tests/api/helper.spec.ts` |
+| API-06 | `api/src/features/helper.ts` | Messages that should `care_tip` with `topic` `pets`\|`light`\|`care` and a real `plantId`; reply content must match shop plant data (petSafe, light, care level Easy/Moderate/Expert), not invented facts. | `docs/features/fernly-helper.md`; `docs/PRODUCT.md` Care level | `tests/api/helper.spec.ts` |
 | API-07 | `api/src/features/helper.ts` | Off-catalog "do you sell …" for something not in the shop: reply must say the shop does not sell it; must not invent a product or price; `toolCall` should not pretend a catalog action succeeded. | `docs/features/fernly-helper.md` (Answers come from the shop's data) | `tests/api/helper.spec.ts` |
 | API-08 | `api/src/features/helper.ts` | No 404-for-unknown-id on this route (no id path param). Reliability: same message → correct tool/args ≥ 9/10; `HELPER_SEED` makes misses reproducible. | `docs/features/fernly-helper.md`; 404 N/A | `tests/api/helper.spec.ts` |
+
+## k6 load tests
+
+| ID | changed path | what to prove | source | spec |
+| --- | --- | --- | --- | --- |
+| K6-01 | `api/src/features/helper.ts` (`POST /api/helper/chat`) | Latency / throughput for helper chat under load. No **How fast it must be** section in `docs/features/fernly-helper.md` and no helper speed target in `docs/PRODUCT.md` — limit **assumed — ask**; cite baseline rule in `tests/performance/catalog.js`. Specialist: `performance-test-design` skill writes the script. | **assumed — ask**; `tests/performance/catalog.js` baseline | `tests/performance/helper.js` |
 
 ## Accessibility tests
 
@@ -71,3 +77,9 @@ Every row is **not yet tested**.
 | --- | --- |
 | `web/src/components/HelperWidget.module.css` | Presentation only; behavior covered via HelperWidget component/UI/a11y rows. |
 | `docs/features/fernly-helper.md` | Feature documentation (oracle for rows above), not customer-runtime code. |
+| `docs/test-plans/feature-fernly-helper.md` | Plan artifact in the PR, not runtime. |
+| `.cursor/agents/helper-judge.md` | Agent instructions for judging; not customer-visible. |
+| `.gitignore` | Ignores `helper-results/`; no customer behavior. |
+| `package.json` | Script wiring (`helper:report`, `test:helper`) only. |
+| `playwright.config.ts` | Helper project config for existing helper harness; not a product behavior change. |
+| `tests/helper/**` | Helper evaluation harness / feature file / report tooling shipped with the feature; not a Cypress/Playwright product-level gap from this triage. |
