@@ -8,7 +8,8 @@ export interface ResultEntry {
   example: string;
   then: string;
   result: 'pass' | 'fail';
-  passRate?: number;
+  /** Tier B only, as a fraction such as "6/10". */
+  passRate?: string;
   evidence: string;
 }
 
