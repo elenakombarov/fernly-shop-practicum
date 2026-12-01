@@ -4,6 +4,36 @@ A small houseplant shop for learning to test a real web app with AI agents: Reac
 
 > The shop has defects on purpose. Finding them is the job — see [CHALLENGE.md](CHALLENGE.md). You may read the code, but don't fix the app: report what you find, and let your tests prove it.
 
+## Portfolio Overview
+
+Training portfolio for the Agentic QA Practicum, not commercial experience. Fernly is a houseplant shop with defects left in on purpose, so the work is finding them with tests.
+
+### Testing
+- Cypress component tests for the shop UI, and UI tests for browse, plant, cart, and orders
+- Playwright API tests for the catalog contract and sort order, plus an end-to-end catalog journey
+- axe accessibility checks on the main shopper pages, and visual regression for the catalog
+- k6 smoke and load tests for browsing, search, and opening a plant
+
+### Tools
+- React, Vite, Express, and OpenAPI
+- Cypress, Playwright, axe, and k6
+- GitHub Actions and Cursor agents
+
+### Agentic QA
+- A plan agent drafts a test plan from a change
+- A person approves that plan before a tests agent writes tests
+- Gates block self-approval, secret exposure, and weakened assertions
+- App code and visual baselines stay out of unreviewed agent edits
+- CI publishes a QA report and pipeline metrics
+
+### CI/CD
+- GitHub Actions runs the quality gates, Cypress, and Playwright API, end-to-end, accessibility, and visual checks
+- k6 runs on relevant pull requests and on demand
+- Visual baselines change only through a reviewed manual workflow
+
+### AI assistant testing
+On `feature/fernly-helper`, separate from this branch: Playwright tests for the Ask Fernly shopping assistant, covering direct tool calls, repeated shopper phrases, and a judge agent that reviews replies in the browser.
+
 ## Get your own copy
 
 You need Node.js 20 or newer and the GitHub CLI (`gh`) signed in.
@@ -29,7 +59,7 @@ Stop both with Ctrl+C. Data lives in memory: a restart, or `curl -X POST localho
 
 | Branch | What it is |
 | --- | --- |
-| `init` | The shop as it starts: no tests, no CI. Your fork works on this branch. |
+| `init` | This fork's shop, with the tests and GitHub Actions in Portfolio Overview. |
 | `main` (upstream only) | The instructor's class work. Catch up from it if you get stuck. |
 
 New features arrive later as pull requests into your fork.
